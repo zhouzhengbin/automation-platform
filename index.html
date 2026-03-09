@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoWork — 全球自动化工作平台</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=JetBrains+Mono:wght@300;400;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --border: #2a2a3e;
+  --accent: #00e5ff;
+  --accent2: #7c3aed;
+  --accent3: #f59e0b;
+  --accent4: #10b981;
+  --text: #e8e8f0;
+  --text2: #9090b0;
+  --text3: #606080;
+  --glow: 0 0 30px rgba(0,229,255,0.15);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans SC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── HERO ─── */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 20px 60px;
+  overflow: hidden;
+}
+
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+.orb1 { width: 600px; height: 600px; background: radial-gradient(circle, rgba(0,229,255,0.12), transparent); top: -100px; left: -100px; }
+.orb2 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(124,58,237,0.12), transparent); bottom: -50px; right: -100px; }
+.orb3 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(245,158,11,0.08), transparent); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,229,255,0.08);
+  border: 1px solid rgba(0,229,255,0.25);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.badge-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+.hero h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: clamp(32px, 6vw, 72px);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 24px;
+  background: linear-gradient(135deg, #fff 0%, rgba(0,229,255,0.9) 50%, rgba(124,58,237,0.9) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: clamp(14px, 2vw, 18px);
+  color: var(--text2);
+  max-width: 640px;
+  line-height: 1.8;
+  margin-bottom: 48px;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 48px;
+}
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.stat-label { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px 4px 4px 20px;
+  width: 100%;
+  max-width: 560px;
+  gap: 12px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.search-bar:focus-within {
+  border-color: rgba(0,229,255,0.4);
+  box-shadow: var(--glow);
+}
+.search-bar input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+}
+.search-bar input::placeholder { color: var(--text3); }
+.search-btn {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  transition: opacity 0.2s;
+}
+.search-btn:hover { opacity: 0.85; }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+.nav-logo span { color: var(--text3); }
+.nav-links { display: flex; gap: 24px; }
+.nav-links a {
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+
+/* ─── SECTIONS ─── */
+.section { padding: 80px 24px; max-width: 1400px; margin: 0 auto; }
+.section-header { text-align: center; margin-bottom: 56px; }
+.section-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: clamp(24px, 4vw, 42px);
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 16px;
+}
+.section-desc { color: var(--text2); font-size: 15px; max-width: 560px; margin: 0 auto; line-height: 1.8; }
+
+/* ─── INDUSTRY TABS ─── */
+.industry-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 8px 18px;
+  color: var(--text2);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.tab-btn:hover { border-color: rgba(0,229,255,0.3); color: var(--text); }
+.tab-btn.active {
+  background: rgba(0,229,255,0.1);
+  border-color: rgba(0,229,255,0.5);
+  color: var(--accent);
+}
+.tab-icon { font-size: 16px; }
+
+/* ─── WORKFLOW CARDS ─── */
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+}
+
+.workflow-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  transition: all 0.3s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.workflow-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent)), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.workflow-card:hover {
+  border-color: rgba(0,229,255,0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+}
+.workflow-card:hover::before { opacity: 1; }
+
+.card-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.card-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.card-meta h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.card-meta .scenario { font-size: 12px; color: var(--text3); }
+
+.card-desc { font-size: 13px; color: var(--text2); line-height: 1.7; margin-bottom: 16px; }
+
+.tools-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.tool-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.tool-icon { font-size: 14px; width: 20px; text-align: center; }
+.tool-info { flex: 1; min-width: 0; }
+.tool-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.tool-desc { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.tool-badge {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+}
+.badge-free { background: rgba(16,185,129,0.15); color: var(--accent4); border: 1px solid rgba(16,185,129,0.3); }
+.badge-local { background: rgba(245,158,11,0.15); color: var(--accent3); border: 1px solid rgba(245,158,11,0.3); }
+.badge-api { background: rgba(124,58,237,0.15); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+.badge-hybrid { background: rgba(0,229,255,0.1); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+
+.card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--border); }
+.difficulty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text3);
+}
+.diff-dots { display: flex; gap: 3px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
+.dot.filled { background: var(--accent4); }
+.dot.medium { background: var(--accent3); }
+.dot.hard { background: #f87171; }
+
+.detail-btn {
+  font-size: 11px;
+  color: var(--accent);
+  background: rgba(0,229,255,0.08);
+  border: 1px solid rgba(0,229,255,0.2);
+  border-radius: 6px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.detail-btn:hover { background: rgba(0,229,255,0.15); }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 720px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 32px;
+  transform: translateY(20px);
+  transition: transform 0.3s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+
+.modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+.modal-close {
+  background: none; border: none; color: var(--text3);
+  font-size: 20px; cursor: pointer; padding: 4px;
+  line-height: 1;
+  transition: color 0.2s;
+}
+.modal-close:hover { color: var(--text); }
+
+.step-list { display: flex; flex-direction: column; gap: 0; margin: 20px 0; }
+.step {
+  display: flex;
+  gap: 16px;
+  position: relative;
+  padding-bottom: 24px;
+}
+.step:last-child { padding-bottom: 0; }
+.step-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.step-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(0,229,255,0.15);
+  border: 1px solid rgba(0,229,255,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.step-connector {
+  flex: 1;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(0,229,255,0.3), transparent);
+  margin: 4px 0;
+  min-height: 20px;
+}
+.step-content { flex: 1; padding-top: 4px; }
+.step-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.step-desc { font-size: 13px; color: var(--text2); line-height: 1.7; }
+
+.env-section { margin: 20px 0; }
+.env-title { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 12px; letter-spacing: 0.5px; }
+.env-options { display: flex; gap: 10px; flex-wrap: wrap; }
+.env-option {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  flex: 1;
+  min-width: 180px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.env-option:hover, .env-option.selected {
+  border-color: rgba(0,229,255,0.4);
+  background: rgba(0,229,255,0.05);
+}
+.env-option-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.env-option-desc { font-size: 11px; color: var(--text3); line-height: 1.5; }
+
+.code-block {
+  background: #0d0d14;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #88c0d0;
+  line-height: 1.7;
+  margin: 12px 0;
+  overflow-x: auto;
+  position: relative;
+}
+.code-comment { color: #616e88; }
+.code-key { color: var(--accent); }
+.code-val { color: var(--accent3); }
+.copy-btn {
+  position: absolute;
+  top: 10px; right: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--text3);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.copy-btn:hover { color: var(--text); border-color: rgba(0,229,255,0.3); }
+
+.resource-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.resource-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--text2);
+  text-decoration: none;
+  transition: all 0.2s;
+  font-family: 'JetBrains Mono', monospace;
+}
+.resource-link:hover { border-color: rgba(0,229,255,0.3); color: var(--accent); }
+
+/* ─── TOOLS MAP ─── */
+.tools-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.tool-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.2s;
+}
+.tool-card:hover { border-color: rgba(0,229,255,0.25); }
+.tool-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.tool-card-logo {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.tool-card-name { font-size: 14px; font-weight: 600; }
+.tool-card-cat { font-size: 11px; color: var(--text3); }
+.tool-card-desc { font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 12px; }
+.tool-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tool-tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--surface2);
+  color: var(--text3);
+  border: 1px solid var(--border);
+}
+
+/* ─── SEPARATOR ─── */
+.separator {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 0;
+}
+
+/* ─── FOOTER ─── */
+footer {
+  padding: 40px 24px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+.footer-text { font-size: 13px; color: var(--text3); line-height: 1.8; }
+
+/* ─── MISC ─── */
+.highlight { color: var(--accent); }
+.hidden { display: none !important; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+@media (max-width: 600px) {
+  .nav-links { display: none; }
+  .workflow-grid { grid-template-columns: 1fr; }
+  .tools-map { grid-template-columns: 1fr; }
+  .env-options { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Auto<span>Work</span>.ai</div>
+  <div class="nav-links">
+    <a href="#industries">行业场景</a>
+    <a href="#tools">工具库</a>
+    <a href="#guide">新手指南</a>
+    <a href="#resources">资源链接</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="orb1 hero-orb"></div>
+  <div class="orb2 hero-orb"></div>
+  <div class="orb3 hero-orb"></div>
+
+  <div class="badge"><span class="badge-dot"></span>全球开源 · 免费可用 · 持续更新</div>
+
+  <h1>让每一份人工工作<br>都能被自动化替代</h1>
+  <p class="hero-sub">收录全球 200+ 成熟开源工具与预训练模型，覆盖 30+ 行业真实工作场景，零技术基础也能一键配置自动化流程，免费或极低成本实现。</p>
+
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">200+</div><div class="stat-label">成熟开源工具</div></div>
+    <div class="stat"><div class="stat-num">30+</div><div class="stat-label">行业覆盖</div></div>
+    <div class="stat"><div class="stat-num">120+</div><div class="stat-label">具体工作场景</div></div>
+    <div class="stat"><div class="stat-num">¥0</div><div class="stat-label">核心工具成本</div></div>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="搜索工作场景，如：发票处理、合同审核、客服回复…" oninput="filterCards()">
+    <button class="search-btn" onclick="filterCards()">🔍 搜索</button>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section class="section" id="industries">
+  <div class="section-header">
+    <div class="section-tag">// INDUSTRY SCENARIOS</div>
+    <h2 class="section-title">选择你的行业，找到对应的自动化方案</h2>
+    <p class="section-desc">每个场景都标注了具体工具、运行环境、难度等级和实操步骤，让你清楚知道怎么做、用什么做。</p>
+  </div>
+
+  <div class="industry-tabs">
+    <button class="tab-btn active" onclick="filterTab('all', this)"><span class="tab-icon">🌐</span> 全部场景</button>
+    <button class="tab-btn" onclick="filterTab('office', this)"><span class="tab-icon">💼</span> 办公行政</button>
+    <button class="tab-btn" onclick="filterTab('media', this)"><span class="tab-icon">🎨</span> 内容创作</button>
+    <button class="tab-btn" onclick="filterTab('finance', this)"><span class="tab-icon">📊</span> 财务金融</button>
+    <button class="tab-btn" onclick="filterTab('dev', this)"><span class="tab-icon">💻</span> 软件开发</button>
+    <button class="tab-btn" onclick="filterTab('legal', this)"><span class="tab-icon">⚖️</span> 法律合规</button>
+    <button class="tab-btn" onclick="filterTab('hr', this)"><span class="tab-icon">👥</span> 人力资源</button>
+    <button class="tab-btn" onclick="filterTab('ecom', this)"><span class="tab-icon">🛒</span> 电商零售</button>
+    <button class="tab-btn" onclick="filterTab('edu', this)"><span class="tab-icon">📚</span> 教育培训</button>
+    <button class="tab-btn" onclick="filterTab('medical', this)"><span class="tab-icon">🏥</span> 医疗健康</button>
+    <button class="tab-btn" onclick="filterTab('data', this)"><span class="tab-icon">📡</span> 数据分析</button>
+    <button class="tab-btn" onclick="filterTab('cs', this)"><span class="tab-icon">🎧</span> 客户服务</button>
+    <button class="tab-btn" onclick="filterTab('media2', this)"><span class="tab-icon">📹</span> 音视频处理</button>
+    <button class="tab-btn" onclick="filterTab('translate', this)"><span class="tab-icon">🌍</span> 翻译本地化</button>
+  </div>
+
+  <div class="workflow-grid" id="cardGrid"></div>
+</section>
+
+<hr class="separator">
+
+<!-- TOOLS LIBRARY -->
+<section class="section" id="tools">
+  <div class="section-header">
+    <div class="section-tag">// OPEN SOURCE TOOLS LIBRARY</div>
+    <h2 class="section-title">全球主流开源工具总览</h2>
+    <p class="section-desc">按类型分类，全部开源免费，点击查看官方文档与部署说明。</p>
+  </div>
+  <div class="tools-map" id="toolsMap"></div>
+</section>
+
+<hr class="separator">
+
+<!-- GUIDE -->
+<section class="section" id="guide">
+  <div class="section-header">
+    <div class="section-tag">// BEGINNER GUIDE</div>
+    <h2 class="section-title">零基础新手：如何开始？</h2>
+  </div>
+
+  <div style="max-width:800px;margin:0 auto;">
+    <div class="step-list">
+      <div class="step">
+        <div class="step-line">
+          <div class="step-num">01</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-title">明确你想自动化的具体工作</div>
+          <div class="step-desc">不要说"想用AI"，要说具体的事：每天要回复多少邮件？发票手工录入花多少时间？视频字幕要翻译成几种语言？越具体，工具越好选。</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line">
+          <div class="step-num">02</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-title">在本平台找到对应场景卡片</div>
+          <div class="step-desc">通过行业分类或搜索找到你的场景，每张卡片写明了：用什么工具、怎么运行、难度几级、大概花多少时间配置。</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line">
+          <div class="step-num">03</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-title">选择运行方式（本地 / API / 云端）</div>
+          <div class="step-desc">不懂服务器？选「API模式」，注册账号拿到密钥即可，费用极低甚至免费。有电脑想完全免费？选「本地部署」，工具会手把手引导安装。</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line">
+          <div class="step-num">04</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-title">按步骤操作，遇到问题查文档/社区</div>
+          <div class="step-desc">每个工具都有中文社区（GitHub Issues、飞书群、Discord）。遇到问题直接粘贴错误信息搜索，90%的问题都已有人解决过。</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line">
+          <div class="step-num">05</div>
+        </div>
+        <div class="step-content">
+          <div class="step-title">连接工具，设置自动触发</div>
+          <div class="step-desc">用 n8n、Zapier（免费版）或 Make.com 把多个工具串联起来，设置触发条件（如：收到邮件→自动分类→自动回复），实现真正无人值守自动化。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p class="footer-text">
+    AutoWork.ai — 收录全球成熟开源自动化工具，信息仅供参考，工具版本以官方为准<br>
+    <span style="color:var(--text3);font-size:12px">所有工具均为第三方开源项目，本平台不对其稳定性承担责任 · 建议先小规模测试再大规模部署</span>
+  </p>
+</footer>
+
+<script>
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+const cards = [
+  // ─── OFFICE ───
+  {
+    id:'o1', industry:'office', icon:'📧', iconBg:'rgba(0,229,255,0.1)',
+    title:'邮件自动分类与智能回复',
+    scenario:'办公行政 · 邮件处理',
+    desc:'每天面对数百封邮件，手动分类、回复耗时数小时。自动化方案可识别意图、自动归档、生成回复草稿，人工只需审核确认。',
+    tools:[
+      {icon:'🔗',name:'n8n',desc:'可视化工作流，连接邮箱+AI，无需代码',badge:'free'},
+      {icon:'🤖',name:'Ollama + LLaMA3',desc:'本地运行大语言模型，免费无限调用',badge:'local'},
+      {icon:'☁️',name:'Gmail API / IMAP',desc:'读取邮件内容，触发自动处理流程',badge:'free'},
+      {icon:'✨',name:'OpenAI / DeepSeek API',desc:'云端大模型，按量付费，极低成本',badge:'api'},
+    ],
+    difficulty:1,
+    steps:[
+      {title:'安装 n8n（5分钟）',desc:'访问 n8n.io，选择 Cloud 免费版（无需服务器）或用 Docker 本地安装。运行命令：npx n8n'},
+      {title:'连接你的邮箱',desc:'在 n8n 中添加 Gmail/IMAP 节点，输入邮箱账号授权。支持 Gmail、Outlook、企业邮箱等所有主流邮件服务。'},
+      {title:'配置 AI 分类规则',desc:'添加 OpenAI/DeepSeek 节点，写入提示词："判断以下邮件类别：客诉/询价/合作/垃圾，返回JSON格式"。'},
+      {title:'设置自动标签和回复模板',desc:'根据分类结果自动打标签，对常见询问类邮件自动发送回复模板，对重要邮件推送手机通知。'},
+      {title:'设置定时触发，全自动运行',desc:'设置每5分钟检查一次新邮件，n8n 在后台持续运行，你只需每天审核一次 AI 草稿即可。'},
+    ],
+    env:'Windows / Mac / Linux / 云端均可，无需编程',
+    links:[
+      {label:'n8n 官网',url:'https://n8n.io'},
+      {label:'Ollama',url:'https://ollama.ai'},
+      {label:'DeepSeek API',url:'https://platform.deepseek.com'},
+    ],
+    cost:'本地模型：¥0/月；API模式：约¥5-20/月',
+  },
+  {
+    id:'o2', industry:'office', icon:'📄', iconBg:'rgba(124,58,237,0.1)',
+    title:'合同 / 文件 OCR 自动提取关键信息',
+    scenario:'办公行政 · 文档处理',
+    desc:'纸质合同、扫描件中的金额、日期、甲乙方等信息需要手工录入表格，费时费力且易出错。OCR+NLP 方案可秒级提取并结构化输出。',
+    tools:[
+      {icon:'📷',name:'PaddleOCR',desc:'百度开源，中英文识别精度极高，完全免费',badge:'local'},
+      {icon:'🧠',name:'LayoutLMv3',desc:'微软开源文档理解模型，可识别表格、印章',badge:'local'},
+      {icon:'🔄',name:'Tesseract OCR',desc:'谷歌开源OCR引擎，支持100+语言',badge:'local'},
+      {icon:'🔗',name:'LlamaIndex',desc:'文档解析+向量检索框架，快速构建文档问答',badge:'free'},
+    ],
+    difficulty:2,
+    steps:[
+      {title:'安装 PaddleOCR',desc:'pip install paddleocr paddlepaddle。推荐用 Anaconda 创建虚拟环境，避免依赖冲突。'},
+      {title:'批量识别文档',desc:'三行代码即可提取文字：from paddleocr import PaddleOCR; ocr=PaddleOCR(); result=ocr.ocr("合同.pdf")'},
+      {title:'用大模型提取结构化信息',desc:'将OCR文本发给 DeepSeek/GPT，提示词："从以下合同文本提取：合同编号、签署日期、金额、甲方乙方，返回JSON"'},
+      {title:'自动写入 Excel / 数据库',desc:'用 Python openpyxl 或 pandas 将提取结果自动追加到表格，或写入 Notion/飞书多维表格。'},
+    ],
+    env:'Python 3.8+ 环境，推荐 8G 内存以上电脑',
+    links:[
+      {label:'PaddleOCR GitHub',url:'https://github.com/PaddlePaddle/PaddleOCR'},
+      {label:'LayoutLMv3',url:'https://github.com/microsoft/unilm/tree/master/layoutlmv3'},
+    ],
+    cost:'完全免费（本地运行）',
+  },
+  {
+    id:'o3', industry:'office', icon:'📅', iconBg:'rgba(16,185,129,0.1)',
+    title:'会议纪要自动生成与任务分发',
+    scenario:'办公行政 · 会议管理',
+    desc:'会议录音转文字、提炼要点、识别待办事项、自动发送给对应负责人，全链路自动化，不再需要专人记录。',
+    tools:[
+      {icon:'🎙️',name:'Whisper (OpenAI开源)',desc:'最准确的开源语音转文字，支持中文，免费本地运行',badge:'local'},
+      {icon:'🤖',name:'Ollama + Qwen2.5',desc:'阿里开源中文大模型，本地总结归纳',badge:'local'},
+      {icon:'📬',name:'n8n / Zapier',desc:'自动将任务通过邮件/飞书/钉钉发给负责人',badge:'hybrid'},
+    ],
+    difficulty:2,
+    steps:[
+      {title:'录制会议音频',desc:'用任意录音软件（手机、电脑均可），保存为MP3/WAV格式。腾讯会议、Zoom可直接导出录音文件。'},
+      {title:'Whisper 转写文字',desc:'安装：pip install openai-whisper。运行：whisper 会议录音.mp3 --language Chinese。几分钟内输出完整文字稿。'},
+      {title:'大模型提炼纪要',desc:'将文字稿发给 Qwen2.5 或 DeepSeek，提示词："提取：①本次会议决议 ②待办事项（人名+任务+截止日期）③重要信息"'},
+      {title:'自动推送任务',desc:'用 n8n 连接飞书/钉钉/企业微信机器人，将每人任务自动@发送，并在飞书多维表格中创建任务记录。'},
+    ],
+    env:'Python 3.8+，推荐有 NVIDIA 显卡（无显卡也可运行，稍慢）',
+    links:[
+      {label:'Whisper GitHub',url:'https://github.com/openai/whisper'},
+      {label:'Ollama',url:'https://ollama.ai'},
+    ],
+    cost:'完全免费（本地运行）',
+  },
+
+  // ─── MEDIA / CONTENT ───
+  {
+    id:'m1', industry:'media', icon:'✍️', iconBg:'rgba(245,158,11,0.1)',
+    title:'SEO文章批量生成与发布',
+    scenario:'内容创作 · 自媒体运营',
+    desc:'根据关键词列表，批量生成符合SEO规范的原创文章，自动配图、自动发布到WordPress/Ghost/公众号，日更几十篇不在话下。',
+    tools:[
+      {icon:'🤖',name:'LangChain + DeepSeek',desc:'构建写作流水线，关键词→大纲→全文自动生成',badge:'api'},
+      {icon:'🖼️',name:'Stable Diffusion (AUTOMATIC1111)',desc:'开源AI配图，本地生成，永久免费',badge:'local'},
+      {icon:'🔗',name:'n8n + WordPress API',desc:'自动发布到各平台，定时调度',badge:'hybrid'},
+      {icon:'📊',name:'Ahrefs API / SEMrush',desc:'关键词难度分析（付费，可用免费替代）',badge:'api'},
+    ],
+    difficulty:2,
+    steps:[
+      {title:'准备关键词列表',desc:'用 Google Keyword Planner（免费）或 Ubersuggest 导出目标关键词，保存为 CSV。'},
+      {title:'配置写作提示词模板',desc:'在 LangChain 中设置提示词链：①生成SEO标题 ②生成文章大纲 ③扩展每个章节 ④生成Meta描述'},
+      {title:'本地或API生成文章',desc:'本地用 Ollama+Qwen2.5-72B（需好电脑），API用 DeepSeek（1000字约¥0.02）。'},
+      {title:'AI自动配图',desc:'本地安装 AUTOMATIC1111，根据文章标题自动生成配图。或用 Unsplash API（免费）自动匹配版权图。'},
+      {title:'自动发布',desc:'通过 WordPress REST API 或 n8n 定时将文章推送发布，可设置发布时间、分类、标签。'},
+    ],
+    env:'Python 3.9+，SD配图需 6GB 以上显存（可选）',
+    links:[
+      {label:'LangChain',url:'https://python.langchain.com'},
+      {label:'AUTOMATIC1111',url:'https://github.com/AUTOMATIC1111/stable-diffusion-webui'},
+      {label:'Ollama',url:'https://ollama.ai'},
+    ],
+    cost:'本地模型¥0；API模式约¥20-50/千篇',
+  },
+  {
+    id:'m2', industry:'media', icon:'🎬', iconBg:'rgba(239,68,68,0.1)',
+    title:'短视频脚本+字幕+配音全自动流水线',
+    scenario:'内容创作 · 短视频制作',
+    desc:'输入主题，自动生成脚本→TTS配音→字幕对齐→剪辑拼接，大幅降低视频制作成本，可批量产出。',
+    tools:[
+      {icon:'🔊',name:'Coqui TTS / Edge-TTS',desc:'开源多语言文字转语音，音质接近真人',badge:'local'},
+      {icon:'✂️',name:'MoviePy',desc:'Python视频剪辑库，自动化视频拼接、字幕添加',badge:'free'},
+      {icon:'📝',name:'Whisper',desc:'字幕生成与时间轴对齐，精确到每个字',badge:'local'},
+      {icon:'🎵',name:'AudioCraft (Meta开源)',desc:'AI背景音乐生成，完全免费',badge:'local'},
+    ],
+    difficulty:3,
+    steps:[
+      {title:'大模型生成口播脚本',desc:'DeepSeek/GPT生成结构化脚本，格式：[0-5秒] 开场白内容 [5-15秒] 核心观点…'},
+      {title:'TTS 生成配音',desc:'用 Edge-TTS（微软免费版）：pip install edge-tts，选择中文声色（晓晓/云扬等），合成MP3音频。'},
+      {title:'Whisper 生成字幕SRT文件',desc:'将TTS音频传入Whisper生成字幕文件，自动标注每句话的时间戳，精确到毫秒。'},
+      {title:'MoviePy 合成视频',desc:'将背景视频+配音+字幕用 MoviePy 合成为最终视频，自动添加字幕样式、Logo水印等。'},
+    ],
+    env:'Python 3.9+，8G内存，有显卡更快',
+    links:[
+      {label:'Coqui TTS',url:'https://github.com/coqui-ai/TTS'},
+      {label:'MoviePy',url:'https://github.com/Zulko/moviepy'},
+      {label:'AudioCraft',url:'https://github.com/facebookresearch/audiocraft'},
+    ],
+    cost:'完全免费（本地运行）',
+  },
+  {
+    id:'m3', industry:'media', icon:'🖼️', iconBg:'rgba(168,85,247,0.1)',
+    title:'AI批量图片生成与电商主图制作',
+    scenario:'内容创作 · 设计美工',
+    desc:'产品图批量换背景、生成多尺寸主图、模特换装、广告图文排版，替代美工重复性工作。',
+    tools:[
+      {icon:'🎨',name:'Stable Diffusion + ControlNet',desc:'精确控制构图的AI图像生成',badge:'local'},
+      {icon:'✂️',name:'rembg',desc:'一行代码批量抠图去背景，准确率95%+',badge:'local'},
+      {icon:'🖌️',name:'ComfyUI',desc:'SD可视化工作流，搭建图片生产流水线',badge:'local'},
+      {icon:'📐',name:'Pillow + ImageMagick',desc:'批量调整尺寸、加水印、格式转换',badge:'free'},
+    ],
+    difficulty:2,
+    steps:[
+      {title:'安装 rembg 抠图',desc:'pip install rembg。命令：rembg i 产品图.png 去背景.png。支持文件夹批处理，百张图片几分钟搞定。'},
+      {title:'安装 ComfyUI + Stable Diffusion',desc:'从 GitHub 下载 ComfyUI，下载 SDXL 模型（免费），通过浏览器界面拖拽节点构建工作流，无需写代码。'},
+      {title:'设计主图生成工作流',desc:'ControlNet 读取产品轮廓图，在保持产品外形的前提下生成不同风格背景。一键批量处理整个产品目录。'},
+      {title:'批量导出多平台尺寸',desc:'用 Pillow 脚本自动裁剪为：淘宝主图800x800、京东封面600x600、抖音封面1080x1350等各平台规格。'},
+    ],
+    env:'推荐有 NVIDIA GPU（6GB显存+），无GPU也可CPU运行（较慢）',
+    links:[
+      {label:'ComfyUI GitHub',url:'https://github.com/comfyanonymous/ComfyUI'},
+      {label:'rembg',url:'https://github.com/danielgatis/rembg'},
+    ],
+    cost:'完全免费，只需一次性硬件成本',
+  },
+
+  // ─── FINANCE ───
+  {
+    id:'f1', industry:'finance', icon:'🧾', iconBg:'rgba(16,185,129,0.1)',
+    title:'发票自动识别与财务报销系统',
+    scenario:'财务金融 · 报销审核',
+    desc:'员工提交发票图片，系统自动识别金额、日期、开票单位，核验真伪，汇总报销单，通知审批人，减少90%手工录入工作。',
+    tools:[
+      {icon:'📷',name:'PaddleOCR',desc:'发票专用识别模型，增值税发票精度99%+',badge:'local'},
+      {icon:'🔍',name:'发票核验API',desc:'国家税务总局接口，免费核验真伪（需企业资质）',badge:'free'},
+      {icon:'📊',name:'OpenPyXL / pandas',desc:'自动汇总生成报销Excel，按月归档',badge:'free'},
+      {icon:'🔗',name:'飞书/钉钉机器人',desc:'自动推送审批消息，无缝对接审批流',badge:'free'},
+    ],
+    difficulty:2,
+    steps:[
+      {title:'部署 PaddleOCR 发票识别',desc:'使用 PaddleOCR 内置的 VAT 发票识别模型：ocr = PaddleOCR(det_model_dir="ch_PP-OCRv4")，直接识别各类发票。'},
+      {title:'搭建文件接收入口',desc:'用 Streamlit（免费）搭建一个网页上传界面，员工上传发票图片/PDF，系统自动处理。'},
+      {title:'自动提取关键字段',desc:'识别：发票号码、开票日期、销售方名称、金额合计、税额等字段，结构化输出为JSON。'},
+      {title:'汇总报销单',desc:'用 pandas 按员工、日期、部门分组汇总，自动生成符合公司格式的报销Excel，带公式自动求和。'},
+      {title:'推送审批',desc:'通过飞书机器人Webhook将报销单链接和金额推送给财务审核人，一键通过/拒绝。'},
+    ],
+    env:'Python 3.8+，可部署到公司内网服务器或个人电脑',
+    links:[
+      {label:'PaddleOCR',url:'https://github.com/PaddlePaddle/PaddleOCR'},
+      {label:'Streamlit',url:'https://streamlit.io'},
+    ],
+    cost:'完全免费（本地部署）',
+  },
+  {
+    id:'f2', industry:'finance', icon:'📈', iconBg:'rgba(0,229,255,0.1)',
+    title:'财务数据自动分析与异常检测',
+    scenario:'财务金融 · 数据分析',
+    desc:'每月手工分析几百行财务数据，找异常值、做趋势图、写分析报告。自动化方案可分钟内完成，并自动生成可视化报告。',
+    tools:[
+      {icon:'🐼',name:'pandas + NumPy',desc:'数据清洗、聚合计算，财务分析必备',badge:'free'},
+      {icon:'📉',name:'Prophet (Meta开源)',desc:'自动时序预测，预测下月营收、支出趋势',badge:'free'},
+      {icon:'🎯',name:'Isolation Forest',desc:'sklearn内置异常检测算法，自动标红异常交易',badge:'free'},
+      {icon:'📋',name:'Plotly / Superset',desc:'交互式财务可视化仪表板，开源免费',badge:'free'},
+    ],
+    difficulty:2,
+    steps:[
+      {title:'导入财务数据',desc:'支持 Excel、CSV、数据库。pandas 两行代码读取：import pandas as pd; df = pd.read_excel("财务数据.xlsx")'},
+      {title:'自动异常检测',desc:'用 Isolation Forest 模型自动识别异常交易：from sklearn.ensemble import IsolationForest，无需设定规则，模型自动学习。'},
+      {title:'趋势预测',desc:'用 Prophet：from prophet import Prophet。传入历史数据，自动预测未来3个月的资金流入/流出趋势。'},
+      {title:'生成可视化报告',desc:'用 Plotly 生成交互式图表，或用 Apache Superset 搭建财务仪表板，支持钻取、筛选、导出PDF。'},
+    ],
+    env:'Python 3.8+，任何电脑均可',
+    links:[
+      {label:'Prophet',url:'https://facebook.github.io/prophet'},
+      {label:'Apache Superset',url:'https://superset.apache.org'},
+    ],
+    cost:'完全免费',
+  },
+
+  // ─── DEV ───
+  {
+    id:'d1', industry:'dev', icon:'🔍', iconBg:'rgba(239,68,68,0.1)',
+    title:'代码审查与安全漏洞自动扫描',
+    scenario:'软件开发 · 代码质量',
+    desc:'每次代码提交前自动扫描：语法错误、安全漏洞（SQL注入、XSS等）、代码规范违反，并给出修复建议，减少代码审查工时。',
+    tools:[
+      {icon:'🛡️',name:'Semgrep',desc:'开源代码静态分析，内置数千安全规则',badge:'free'},
+      {icon:'🧹',name:'SonarQube (社区版)',desc:'企业级代码质量平台，免费本地部署',badge:'local'},
+      {icon:'🤖',name:'CodeLlama',desc:'Meta开源代码专用大模型，本地审查逻辑',badge:'local'},
+      {icon:'🔧',name:'Pre-commit hooks',desc:'Git提交前自动触发扫描，拦截问题代码',badge:'free'},
+    ],
+    difficulty:2,
+    steps:[
+      {title:'安装 Semgrep',desc:'pip install semgrep 或 brew install semgrep。运行 semgrep --config=auto ./ 即可扫描整个项目，输出漏洞报告。'},
+      {title:'配置 pre-commit',desc:'在项目根目录创建 .pre-commit-config.yaml，配置Semgrep、Black、Flake8等检查器，每次 git commit 自动触发。'},
+      {title:'部署 SonarQube',desc:'docker run -d --name sonarqube -p 9000:9000 sonarqube:community。浏览器打开 localhost:9000，上传项目代码。'},
+      {title:'AI代码建议（可选）',desc:'本地部署 CodeLlama（ollama pull codellama），在 IDE 插件中集成，实时提示代码优化建议。'},
+    ],
+    env:'Docker 环境（推荐），或直接安装各工具',
+    links:[
+      {label:'Semgrep',url:'https://semgrep.dev'},
+      {label:'SonarQube',url:'https://www.sonarqube.org'},
+      {label:'CodeLlama',url:'https://github.com/meta-llama/codellama'},
+    ],
+    cost:'完全免费（社区版）',
+  },
+  {
+    id:'d2', industry:'dev', icon:'🧪', iconBg:'rgba(16,185,129,0.1)',
+    title:'自动化测试用例生成与执行',
+    scenario:'软件开发 · 测试QA',
+    desc:'给定接口文档或代码，AI自动生成测试用例，并自动执行、生成测试报告，大幅减少QA手工测试工作量。',
+    tools:[
+      {icon:'🎭',name:'Playwright',desc:'微软开源，Web自动化测试，支持录制生成脚本',badge:'free'},
+      {icon:'⚡',name:'pytest',desc:'Python测试框架，结合AI自动生成测试用例',badge:'free'},
+      {icon:'📮',name:'Postman / Bruno',desc:'API测试，Bruno为开源免费本地版替代',badge:'free'},
+      {icon:'🔄',name:'GitHub Actions',desc:'免费CI/CD，每次提交自动运行测试套件',badge:'free'},
+    ],
+    difficulty:2,
+    steps:[],
+    env:'Node.js + Python 环境',
+    links:[
+      {label:'Playwright',url:'https://playwright.dev'},
+      {label:'Bruno API工具',url:'https://www.usebruno.com'},
+    ],
+    cost:'完全免费',
+  },
+
+  // ─── LEGAL ───
+  {
+    id:'l1', industry:'legal', icon:'📋', iconBg:'rgba(245,158,11,0.1)',
+    title:'合同风险条款自动审查',
+    scenario:'法律合规 · 合同审查',
+    desc:'上传合同PDF，AI自动标注高风险条款（不平等责任、违约金异常、知识产权归属模糊等），生成风险报告，律师只需复核重点。',
+    tools:[
+      {icon:'🧠',name:'LlamaIndex + 本地大模型',desc:'RAG架构，基于法律知识库问答',badge:'local'},
+      {icon:'📄',name:'PyMuPDF / pdfplumber',desc:'高质量PDF文字提取，保留原始格式',badge:'free'},
+      {icon:'🤖',name:'Qwen2.5-72B（本地）',desc:'阿里开源，法律文本理解能力强',badge:'local'},
+      {icon:'☁️',name:'Claude / GPT-4（API）',desc:'云端大模型，合同分析准确率更高',badge:'api'},
+    ],
+    difficulty:2,
+    steps:[
+      {title:'提取合同文本',desc:'pip install pdfplumber。用 pdfplumber 提取PDF合同原文，保留段落结构，为后续分析做准备。'},
+      {title:'构建法律知识库',desc:'用 LlamaIndex 导入《合同法》《民法典》等法律文本，构建向量索引，让AI理解法律背景。'},
+      {title:'分析风险条款',desc:'提示词："请逐条分析以下合同条款，标注：①风险等级（高/中/低）②风险描述 ③修改建议"。'},
+      {title:'生成风险报告',desc:'用 python-docx 自动生成Word格式风险报告，高风险条款红色标注，附上具体法律依据。'},
+    ],
+    env:'Python 3.9+，本地模型需 16GB+ 内存',
+    links:[
+      {label:'LlamaIndex',url:'https://www.llamaindex.ai'},
+      {label:'pdfplumber',url:'https://github.com/jsvine/pdfplumber'},
+    ],
+    cost:'本地免费；API每份合同约¥0.5-2',
+  },
+
+  // ─── HR ───
+  {
+    id:'h1', industry:'hr', icon:'📝', iconBg:'rgba(0,229,255,0.1)',
+    title:'简历自动筛选与评分系统',
+    scenario:'人力资源 · 招聘',
+    desc:'上百份简历逐一阅读耗时极大。AI自动解析简历、与岗位JD匹配打分、生成候选人排名，HR只需面试Top候选人。',
+    tools:[
+      {icon:'📄',name:'PyResparser / Spacy',desc:'简历解析提取：姓名、工作经历、技能、学历',badge:'free'},
+      {icon:'🤖',name:'Sentence Transformers',desc:'语义相似度计算，JD与简历向量匹配',badge:'local'},
+      {icon:'📊',name:'Streamlit',desc:'快速搭建简历筛选Web界面，无需前端经验',badge:'free'},
+      {icon:'🗃️',name:'SQLite / Airtable',desc:'存储候选人信息，支持多维度筛选',badge:'free'},
+    ],
+    difficulty:2,
+    steps:[
+      {title:'批量解析简历',desc:'支持 PDF/Word 格式简历，PyResparser 自动提取工作年限、学历、技能关键词等信息，结构化存储。'},
+      {title:'向量化匹配评分',desc:'将JD和简历都转为向量（Sentence-BERT），计算余弦相似度，0-100分自动评分排名。'},
+      {title:'AI补充评估',desc:'将Top候选人简历发给大模型，生成："优势3点、劣势2点、推荐理由"的简短评语，辅助HR决策。'},
+      {title:'可视化管理看板',desc:'Streamlit 搭建候选人管理界面，支持按分数排序、标签筛选、导出Excel、记录面试备注。'},
+    ],
+    env:'Python 3.8+，任何电脑',
+    links:[
+      {label:'Sentence Transformers',url:'https://www.sbert.net'},
+      {label:'Streamlit',url:'https://streamlit.io'},
+    ],
+    cost:'完全免费',
+  },
+  {
+    id:'h2', industry:'hr', icon:'🎓', iconBg:'rgba(124,58,237,0.1)',
+    title:'员工培训课件自动生成',
+    scenario:'人力资源 · 培训',
+    desc:'输入培训主题和要点，AI自动生成PPT课件、配套讲义、测验题目，将原本需要几天的课件制作缩短到30分钟。',
+    tools:[
+      {icon:'📊',name:'python-pptx',desc:'代码生成专业PPT，完全可定制模板',badge:'free'},
+      {icon:'🤖',name:'LangChain + DeepSeek',desc:'根据主题自动生成课程内容结构',badge:'api'},
+      {icon:'🖼️',name:'Stable Diffusion',desc:'AI生成课件配图，保持风格统一',badge:'local'},
+      {icon:'📝',name:'Quizlet API / 自建题库',desc:'自动生成配套测验题和答案',badge:'free'},
+    ],
+    difficulty:2,
+    steps:[],
+    env:'Python + Office 环境',
+    links:[
+      {label:'python-pptx',url:'https://python-pptx.readthedocs.io'},
+    ],
+    cost:'本地生成¥0；API约¥1-5/套课件',
+  },
+
+  // ─── ECOM ───
+  {
+    id:'e1', industry:'ecom', icon:'🛍️', iconBg:'rgba(239,68,68,0.1)',
+    title:'电商商品详情页批量撰写',
+    scenario:'电商零售 · 选品上架',
+    desc:'新品上架需要写标题、五点描述、搜索关键词、A+页面文案。AI批量生成多平台版本，一件商品30秒完成所有平台文案。',
+    tools:[
+      {icon:'🤖',name:'DeepSeek / Qwen API',desc:'电商文案生成，中文效果极佳，成本极低',badge:'api'},
+      {icon:'🔑',name:'亚马逊SP-API / 千牛API',desc:'直接对接平台，自动上传商品信息',badge:'api'},
+      {icon:'📊',name:'pandas + openpyxl',desc:'批量处理商品SKU表格，批量生成文案',badge:'free'},
+      {icon:'🔍',name:'DataforSEO / 免费关键词工具',desc:'亚马逊关键词研究，提高搜索排名',badge:'hybrid'},
+    ],
+    difficulty:1,
+    steps:[
+      {title:'整理商品信息表',desc:'准备Excel，列出：产品名称、核心功能、材质规格、目标用户、竞品链接。'},
+      {title:'批量生成各平台文案',desc:'调用 DeepSeek API，提示词针对不同平台优化：淘宝风（感性/促销）、亚马逊风（功能/关键词）、拼多多风（价格导向）。'},
+      {title:'关键词填充优化',desc:'用关键词工具挖掘高搜索量词汇，自动插入标题和描述，确保SEO排名。'},
+      {title:'API批量上架',desc:'通过平台API批量创建/更新商品，避免逐一手动操作，万件商品上架只需数小时。'},
+    ],
+    env:'Python 3.8+，注册对应平台开发者账号',
+    links:[
+      {label:'DeepSeek API',url:'https://platform.deepseek.com'},
+    ],
+    cost:'每件商品约¥0.01-0.05',
+  },
+  {
+    id:'e2', industry:'ecom', icon:'📦', iconBg:'rgba(16,185,129,0.1)',
+    title:'电商客服自动回复机器人',
+    scenario:'电商零售 · 客户服务',
+    desc:'售前咨询量大，80%问题是重复性的（尺码、发货时间、退换货政策）。AI客服机器人7×24小时即时回复，复杂问题转人工。',
+    tools:[
+      {icon:'🤖',name:'Rasa Open Source',desc:'开源对话AI框架，可训练自定义客服模型',badge:'local'},
+      {icon:'💬',name:'FastGPT / Dify',desc:'开源知识库问答平台，上传FAQ即可使用',badge:'local'},
+      {icon:'🔗',name:'店铺消息API',desc:'接入淘宝/拼多多/抖音店铺消息接口',badge:'api'},
+      {icon:'📊',name:'Botpress',desc:'开源可视化聊天机器人构建平台',badge:'local'},
+    ],
+    difficulty:2,
+    steps:[
+      {title:'整理FAQ知识库',desc:'将店铺常见问题整理成Excel/Word，包含问题和标准回答，这是机器人的"大脑"。'},
+      {title:'部署 Dify 知识库问答',desc:'docker-compose up dify，上传FAQ文档，系统自动建立向量索引，立即可用，无需训练。'},
+      {title:'接入店铺消息接口',desc:'申请对应平台的ISV接口权限，将机器人回复接入店铺消息中心，买家发消息自动触发。'},
+      {title:'设置转人工规则',desc:'遇到投诉、纠纷、复杂定制需求时，自动提醒人工客服介入，确保服务质量。'},
+    ],
+    env:'Docker 环境，4G内存服务器或本地电脑',
+    links:[
+      {label:'Dify',url:'https://github.com/langgenius/dify'},
+      {label:'FastGPT',url:'https://github.com/labring/FastGPT'},
+      {label:'Rasa',url:'https://rasa.com'},
+    ],
+    cost:'完全免费（本地部署）',
+  },
+
+  // ─── EDU ───
+  {
+    id:'edu1', industry:'edu', icon:'📖', iconBg:'rgba(245,158,11,0.1)',
+    title:'个性化学习路径生成与题目批改',
+    scenario:'教育培训 · 在线教学',
+    desc:'根据学生测评结果，AI自动生成个性化学习计划；学生提交作业后，AI自动批改、给出详细解析，老师从重复批改中解放出来。',
+    tools:[
+      {icon:'🧠',name:'LangChain + 本地大模型',desc:'生成学习计划、题目讲解',badge:'local'},
+      {icon:'📝',name:'Moodle (开源LMS)',desc:'完整开源学习管理系统，支持插件扩展',badge:'local'},
+      {icon:'✅',name:'自动批改引擎',desc:'选择题自动判分，主观题AI评分+评语',badge:'hybrid'},
+      {icon:'📊',name:'Metabase',desc:'学生学习数据可视化分析仪表板',badge:'free'},
+    ],
+    difficulty:2,
+    steps:[],
+    env:'服务器或本地部署',
+    links:[
+      {label:'Moodle',url:'https://moodle.org'},
+    ],
+    cost:'免费（开源）',
+  },
+
+  // ─── MEDICAL ───
+  {
+    id:'med1', industry:'medical', icon:'🏥', iconBg:'rgba(16,185,129,0.1)',
+    title:'病历结构化与医学报告辅助生成',
+    scenario:'医疗健康 · 诊疗辅助',
+    desc:'医生口述病历，AI实时转写并结构化整理（主诉、现病史、体检、诊断），同时辅助生成标准化医疗报告模板，减少医生文书工作。',
+    tools:[
+      {icon:'🎙️',name:'Whisper',desc:'医学术语识别能力强，支持方言',badge:'local'},
+      {icon:'🤖',name:'医疗专用LLM（HuatuoGPT）',desc:'华佗开源中文医疗大模型',badge:'local'},
+      {icon:'📄',name:'FHIR + 医院HIS接口',desc:'标准化医疗数据格式，对接医院系统',badge:'api'},
+      {icon:'🔬',name:'BiomedCLIP',desc:'微软开源生物医学图文理解模型',badge:'local'},
+    ],
+    difficulty:3,
+    steps:[],
+    env:'需要医疗专业知识配合，服务器部署',
+    links:[
+      {label:'HuatuoGPT',url:'https://github.com/FreedomIntelligence/HuatuoGPT'},
+      {label:'Whisper',url:'https://github.com/openai/whisper'},
+    ],
+    cost:'本地部署免费，需较高硬件配置',
+  },
+
+  // ─── DATA ───
+  {
+    id:'da1', industry:'data', icon:'🕷️', iconBg:'rgba(0,229,255,0.1)',
+    title:'行业数据自动采集与监控',
+    scenario:'数据分析 · 竞品监控',
+    desc:'每天手动查看竞品价格、行业新闻、舆情动态。自动化方案可定时采集、清洗、分析，早上起来看日报即可。',
+    tools:[
+      {icon:'🕸️',name:'Scrapy',desc:'Python最强开源爬虫框架，支持大规模采集',badge:'free'},
+      {icon:'🔄',name:'Playwright / Selenium',desc:'处理动态渲染网页，模拟真实浏览器',badge:'free'},
+      {icon:'💾',name:'Airflow',desc:'Apache开源工作流调度，定时触发采集任务',badge:'local'},
+      {icon:'📊',name:'Grafana + InfluxDB',desc:'实时数据监控大屏，价格波动即时预警',badge:'local'},
+    ],
+    difficulty:3,
+    steps:[
+      {title:'Scrapy 配置目标网站',desc:'scrapy startproject 项目名。编写 Spider 规则，定义要采集的字段（价格、标题、评分等），支持登录、翻页、异步。'},
+      {title:'处理动态页面',desc:'对于 JS 渲染的网页，用 playwright-scrapy 集成，完全模拟用户浏览行为，规避反爬。'},
+      {title:'数据清洗入库',desc:'用 pandas 清洗异常数据，写入 PostgreSQL/MongoDB，建立历史价格库。'},
+      {title:'AI分析与日报生成',desc:'每天早7点，自动分析昨日数据变化，用大模型生成简报，通过邮件/飞书发送。'},
+    ],
+    env:'Linux 服务器（推荐）或 Mac/Windows',
+    links:[
+      {label:'Scrapy',url:'https://scrapy.org'},
+      {label:'Apache Airflow',url:'https://airflow.apache.org'},
+      {label:'Grafana',url:'https://grafana.com'},
+    ],
+    cost:'完全免费（开源）',
+  },
+  {
+    id:'da2', industry:'data', icon:'📊', iconBg:'rgba(124,58,237,0.1)',
+    title:'自然语言数据查询（Chat with Data）',
+    scenario:'数据分析 · BI报告',
+    desc:'业务同事不会SQL，每次要数据都找技术。"Chat with Data"方案让所有人用中文提问，AI自动生成SQL并展示图表。',
+    tools:[
+      {icon:'💬',name:'Vanna.ai (开源)',desc:'Text-to-SQL开源框架，训练后精度极高',badge:'local'},
+      {icon:'📊',name:'Metabase',desc:'开源BI工具，自然语言转图表',badge:'local'},
+      {icon:'🤖',name:'SQLCoder (Defog开源)',desc:'SQL生成专用大模型，超越GPT-4',badge:'local'},
+      {icon:'🗄️',name:'DuckDB',desc:'无服务器分析数据库，直接查Excel/CSV',badge:'free'},
+    ],
+    difficulty:2,
+    steps:[],
+    env:'Python + Docker',
+    links:[
+      {label:'Vanna.ai',url:'https://github.com/vanna-ai/vanna'},
+      {label:'Metabase',url:'https://www.metabase.com'},
+    ],
+    cost:'完全免费',
+  },
+
+  // ─── CS ───
+  {
+    id:'cs1', industry:'cs', icon:'🎧', iconBg:'rgba(245,158,11,0.1)',
+    title:'智能工单分类与自动路由',
+    scenario:'客户服务 · 工单管理',
+    desc:'客服工单每天数百条，人工判断优先级、分配给对应部门效率低。AI自动分类、判断紧急程度、路由到正确处理人。',
+    tools:[
+      {icon:'🏷️',name:'fastText (Meta开源)',desc:'轻量级文本分类，毫秒级响应，可本地运行',badge:'local'},
+      {icon:'🤖',name:'SetFit',desc:'小样本文本分类，少量标注数据即可训练',badge:'local'},
+      {icon:'🔗',name:'Zammad',desc:'开源工单系统，支持API集成自动路由',badge:'local'},
+      {icon:'📊',name:'Grafana',desc:'工单处理效率实时监控',badge:'local'},
+    ],
+    difficulty:2,
+    steps:[],
+    env:'Python + Docker',
+    links:[
+      {label:'Zammad',url:'https://zammad.org'},
+      {label:'fastText',url:'https://fasttext.cc'},
+    ],
+    cost:'完全免费',
+  },
+
+  // ─── VIDEO / AUDIO ───
+  {
+    id:'v1', industry:'media2', icon:'🎙️', iconBg:'rgba(16,185,129,0.1)',
+    title:'视频自动生成多语言字幕',
+    scenario:'音视频处理 · 内容本地化',
+    desc:'一个视频想发布到全球市场，需要多语言字幕。Whisper转写+大模型翻译+字幕嵌入，一套流程自动生成10+语言字幕。',
+    tools:[
+      {icon:'🎙️',name:'Whisper',desc:'语音转文字+时间戳，支持100+语言识别',badge:'local'},
+      {icon:'🌐',name:'ArgosTranslate',desc:'开源离线翻译，支持50+语言互译',badge:'local'},
+      {icon:'✂️',name:'FFmpeg',desc:'字幕嵌入视频，格式转换，行业标准工具',badge:'free'},
+      {icon:'☁️',name:'DeepL API（免费额度）',desc:'翻译质量最高，免费版每月50万字符',badge:'api'},
+    ],
+    difficulty:1,
+    steps:[
+      {title:'Whisper 生成SRT字幕文件',desc:'whisper 视频.mp4 --language Chinese --output_format srt。自动识别语音，生成带时间戳的字幕文件。'},
+      {title:'批量翻译字幕',desc:'用 DeepL API 或 ArgosTranslate 将中文SRT翻译为：英文、日文、西班牙语等，保持时间戳不变。'},
+      {title:'FFmpeg 硬嵌字幕',desc:'ffmpeg -i 视频.mp4 -vf subtitles=字幕.srt 输出.mp4。一行命令将字幕永久嵌入视频。'},
+      {title:'批量处理整个视频库',desc:'用 Python os 模块遍历文件夹，对所有视频批量执行上述流程，几百个视频隔夜完成。'},
+    ],
+    env:'任何系统，安装 Whisper + FFmpeg 即可',
+    links:[
+      {label:'Whisper',url:'https://github.com/openai/whisper'},
+      {label:'FFmpeg',url:'https://ffmpeg.org'},
+      {label:'DeepL API',url:'https://www.deepl.com/pro-api'},
+    ],
+    cost:'完全免费（本地）或免费额度内',
+  },
+  {
+    id:'v2', industry:'media2', icon:'🎵', iconBg:'rgba(124,58,237,0.1)',
+    title:'播客/音频自动剪辑与降噪',
+    scenario:'音视频处理 · 播客制作',
+    desc:'录音后需要手动剪掉沉默段、口误、降背景噪音。自动化工具可批量处理，将原本2小时的后期剪到10分钟。',
+    tools:[
+      {icon:'🔇',name:'DeepFilterNet',desc:'开源实时音频降噪，效果媲美付费软件',badge:'local'},
+      {icon:'✂️',name:'auto-editor',desc:'自动剪掉静默片段，支持批量处理',badge:'free'},
+      {icon:'🎵',name:'Spleeter (Deezer开源)',desc:'AI人声/背景音乐分离，免费开源',badge:'local'},
+      {icon:'📊',name:'Auphonic',desc:'音频标准化，自动均衡EQ（有免费额度）',badge:'hybrid'},
+    ],
+    difficulty:1,
+    steps:[],
+    env:'Python，任何电脑',
+    links:[
+      {label:'auto-editor',url:'https://github.com/WyattBlue/auto-editor'},
+      {label:'DeepFilterNet',url:'https://github.com/Rikorose/DeepFilterNet'},
+      {label:'Spleeter',url:'https://github.com/deezer/spleeter'},
+    ],
+    cost:'完全免费',
+  },
+
+  // ─── TRANSLATE ───
+  {
+    id:'t1', industry:'translate', icon:'🌍', iconBg:'rgba(0,229,255,0.1)',
+    title:'文档批量翻译（保留原始格式）',
+    scenario:'翻译本地化 · 跨境业务',
+    desc:'Word、Excel、PPT、PDF翻译后格式全乱是痛点。开源工具可在翻译的同时完整保留原始排版、字体、图片位置。',
+    tools:[
+      {icon:'📄',name:'document-translator',desc:'开源，支持Word/PPT/Excel翻译保留格式',badge:'free'},
+      {icon:'🌐',name:'LibreTranslate',desc:'开源自托管翻译API，支持30+语言',badge:'local'},
+      {icon:'🤖',name:'OPUS-MT 预训练模型',desc:'赫尔辛基大学开源翻译模型，质量稳定',badge:'local'},
+      {icon:'💻',name:'Translatelocally',desc:'完全离线翻译，数据不出本地',badge:'local'},
+    ],
+    difficulty:1,
+    steps:[
+      {title:'安装 LibreTranslate 本地翻译服务',desc:'pip install libretranslate，运行 libretranslate。浏览器打开 localhost:5000，API接口本地可用。'},
+      {title:'批量翻译Word文档',desc:'用 python-docx 读取文档，遍历段落，调用翻译API，写回新文档，完整保留样式。'},
+      {title:'Excel多语言版本生成',desc:'pandas 读取Excel，对指定列批量翻译，生成英/日/西等语言版本，列名原文保留。'},
+      {title:'PDF翻译（复杂排版）',desc:'DeepL API 提供PDF翻译（保留格式），免费版每月50万字符。复杂版式用 PDF2Word+翻译+重排方案。'},
+    ],
+    env:'Python，任何系统',
+    links:[
+      {label:'LibreTranslate',url:'https://libretranslate.com'},
+      {label:'OPUS-MT',url:'https://github.com/Helsinki-NLP/Opus-MT'},
+    ],
+    cost:'完全免费（本地）',
+  },
+];
+
+// ════════════════════════════════════════════
+// TOOLS LIBRARY DATA
+// ════════════════════════════════════════════
+const toolsData = [
+  {icon:'🤖',name:'Ollama',cat:'本地大模型运行框架',desc:'一键在本地运行 LLaMA3、Qwen2.5、Mistral 等主流大模型，Mac/Win/Linux 均支持，完全免费。',tags:['AI','LLM','本地部署','免费']},
+  {icon:'⚡',name:'LangChain',cat:'AI应用开发框架',desc:'构建 AI 工作流的瑞士军刀，连接模型、工具、数据库。是搭建 AI 应用的最流行框架。',tags:['Python','AI编排','RAG','免费']},
+  {icon:'📦',name:'LlamaIndex',cat:'文档检索增强框架',desc:'让 AI 读懂你的文档。上传 PDF/Excel/网页，立刻建立可问答的知识库，比 LangChain 更专注于数据。',tags:['RAG','文档','向量','免费']},
+  {icon:'🔗',name:'n8n',cat:'可视化自动化工作流',desc:'拖拽式构建自动化流程，连接400+应用，无需代码。开源可自托管，比 Zapier 更强大更自由。',tags:['自动化','低代码','工作流','开源']},
+  {icon:'🎙️',name:'Whisper',cat:'语音转文字',desc:'OpenAI 开源，支持 99 种语言，中文识别精度超越大多数商业产品。完全免费本地运行。',tags:['语音','ASR','中文','免费']},
+  {icon:'📷',name:'PaddleOCR',cat:'OCR文字识别',desc:'百度飞桨开源，中文识别效果最佳，支持发票、证件、表格、手写文字识别，完全免费。',tags:['OCR','中文','PDF','免费']},
+  {icon:'🎨',name:'Stable Diffusion',cat:'AI图像生成',desc:'最流行的开源图像生成模型，配合 ComfyUI/AUTOMATIC1111 界面，无需代码即可使用。',tags:['图像生成','本地部署','免费']},
+  {icon:'✂️',name:'FFmpeg',cat:'音视频处理',desc:'行业标准音视频工具，格式转换、剪辑、压缩、字幕嵌入，几乎所有视频处理场景都能覆盖。',tags:['视频','音频','格式转换','免费']},
+  {icon:'🐼',name:'pandas',cat:'数据处理',desc:'Python 数据分析必备库，处理 Excel/CSV/数据库，清洗、转换、统计，任何数据任务都离不开它。',tags:['Python','数据','Excel','免费']},
+  {icon:'💬',name:'Dify',cat:'AI应用快速构建平台',desc:'开源 LLMOps 平台，可视化搭建 AI 客服、知识库问答、工作流，10分钟部署完成。',tags:['LLMOps','知识库','可视化','开源']},
+  {icon:'🌐',name:'LibreTranslate',cat:'开源翻译引擎',desc:'可自托管的开源翻译 API，支持 30+ 语言，数据不出本地，适合隐私敏感场景。',tags:['翻译','本地','API','免费']},
+  {icon:'📊',name:'Metabase',cat:'商业智能BI工具',desc:'开源 BI 平台，连接数据库后非技术人员也能自助拖拽出图表和报告，比 Tableau 更易上手。',tags:['BI','数据可视化','免费','开源']},
+  {icon:'🕸️',name:'Scrapy',cat:'网页数据采集',desc:'Python 最强开源爬虫框架，支持大规模分布式采集，有丰富的中间件生态。',tags:['爬虫','Python','数据采集','免费']},
+  {icon:'🎭',name:'Playwright',cat:'浏览器自动化测试',desc:'微软开源，支持 Chromium/Firefox/WebKit，录制用户操作自动生成测试脚本，极为强大。',tags:['测试','自动化','浏览器','免费']},
+  {icon:'🛡️',name:'Semgrep',cat:'代码安全扫描',desc:'开源代码静态分析工具，内置数千条安全规则，支持 30+ 编程语言，CI/CD 集成简单。',tags:['安全','代码审查','DevOps','免费']},
+  {icon:'📋',name:'Apache Airflow',cat:'任务调度系统',desc:'数据团队首选的工作流调度平台，定时触发、依赖管理、失败重试，生产级数据管道必备。',tags:['调度','工作流','Python','开源']},
+  {icon:'🎵',name:'Spleeter',cat:'音轨分离',desc:'Deezer开源，一行命令分离人声和背景音乐，处理速度极快，音频制作人必备免费工具。',tags:['音频','AI','人声分离','免费']},
+  {icon:'🔍',name:'Elasticsearch',cat:'全文检索引擎',desc:'开源分布式搜索引擎，支持全文检索、向量搜索，构建内部知识库搜索的首选方案。',tags:['搜索','全文','向量','开源']},
+  {icon:'🚀',name:'FastAPI',cat:'API快速开发框架',desc:'Python 最快的 Web 框架，自动生成 API 文档，将任何功能包装成 API 服务，极易上手。',tags:['Python','API','后端','免费']},
+  {icon:'📱',name:'Streamlit',cat:'数据应用快速开发',desc:'纯 Python 写出 Web 界面，数据科学家最爱，搭建内部工具、数据面板、AI演示无需前端知识。',tags:['Python','前端','数据应用','免费']},
+];
+
+// ════════════════════════════════════════════
+// RENDER CARDS
+// ════════════════════════════════════════════
+function getDiffDots(level) {
+  const labels = ['', '入门简单', '需要基础', '有一定难度'];
+  const colors = ['', 'filled', 'medium', 'hard'];
+  let dots = '';
+  for(let i=1;i<=3;i++) {
+    dots += `<span class="dot ${i<=level ? colors[level] : ''}"></span>`;
+  }
+  return `<div class="difficulty"><div class="diff-dots">${dots}</div>${labels[level]}</div>`;
+}
+
+function getBadgeClass(type) {
+  const m = {free:'badge-free',local:'badge-local',api:'badge-api',hybrid:'badge-hybrid'};
+  const l = {free:'免费开源',local:'本地运行',api:'API调用',hybrid:'混合方案'};
+  return `<span class="tool-badge ${m[type]}">${l[type]}</span>`;
+}
+
+function renderCard(c) {
+  const toolsHtml = c.tools.map(t => `
+    <div class="tool-item">
+      <span class="tool-icon">${t.icon}</span>
+      <div class="tool-info">
+        <div class="tool-name">${t.name}</div>
+        <div class="tool-desc">${t.desc}</div>
+      </div>
+      ${getBadgeClass(t.badge)}
+    </div>`).join('');
+
+  return `
+  <div class="workflow-card" data-id="${c.id}" data-industry="${c.industry}"
+    style="--card-accent:${c.iconBg.replace('0.1','0.6')}">
+    <div class="card-header">
+      <div class="card-icon" style="background:${c.iconBg}">${c.icon}</div>
+      <div class="card-meta">
+        <h3>${c.title}</h3>
+        <div class="scenario">${c.scenario}</div>
+      </div>
+    </div>
+    <div class="card-desc">${c.desc}</div>
+    <div class="tools-list">${toolsHtml}</div>
+    <div class="card-footer">
+      ${getDiffDots(c.difficulty)}
+      <button class="detail-btn" onclick="openModal('${c.id}')">查看完整方案 →</button>
+    </div>
+  </div>`;
+}
+
+function renderTools() {
+  const grid = document.getElementById('toolsMap');
+  grid.innerHTML = toolsData.map(t => `
+    <div class="tool-card">
+      <div class="tool-card-header">
+        <div class="tool-card-logo">${t.icon}</div>
+        <div>
+          <div class="tool-card-name">${t.name}</div>
+          <div class="tool-card-cat">${t.cat}</div>
+        </div>
+      </div>
+      <div class="tool-card-desc">${t.desc}</div>
+      <div class="tool-tags">${t.tags.map(tag=>`<span class="tool-tag">${tag}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+let currentFilter = 'all';
+
+function renderCards() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const grid = document.getElementById('cardGrid');
+  const filtered = cards.filter(c => {
+    const matchIndustry = currentFilter === 'all' || c.industry === currentFilter;
+    const matchSearch = !search || c.title.includes(search) || c.desc.includes(search) || c.scenario.includes(search);
+    return matchIndustry && matchSearch;
+  });
+  grid.innerHTML = filtered.length ? filtered.map(renderCard).join('') : '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text3)">未找到匹配的场景，试试其他关键词</div>';
+}
+
+function filterTab(industry, btn) {
+  currentFilter = industry;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards();
+}
+
+function filterCards() { renderCards(); }
+
+// ════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════
+function openModal(id) {
+  const c = cards.find(x => x.id === id);
+  if(!c) return;
+
+  const stepsHtml = c.steps.length ? c.steps.map((s,i) => `
+    <div class="step">
+      <div class="step-line">
+        <div class="step-num">0${i+1}</div>
+        ${i < c.steps.length-1 ? '<div class="step-connector"></div>' : ''}
+      </div>
+      <div class="step-content">
+        <div class="step-title">${s.title}</div>
+        <div class="step-desc">${s.desc}</div>
+      </div>
+    </div>`).join('') : '<p style="color:var(--text3);font-size:13px">详细步骤请参考下方工具文档链接</p>';
+
+  const linksHtml = c.links ? c.links.map(l=>`<a class="resource-link" href="${l.url}" target="_blank">🔗 ${l.label}</a>`).join('') : '';
+
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="card-icon" style="background:${c.iconBg};width:48px;height:48px;font-size:24px;border-radius:12px;display:flex;align-items:center;justify-content:center">${c.icon}</div>
+        <div>
+          <h2 style="font-size:18px;font-weight:700;margin-bottom:4px">${c.title}</h2>
+          <div style="font-size:12px;color:var(--text3)">${c.scenario}</div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <p style="font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px">${c.desc}</p>
+
+    <div class="env-section">
+      <div class="env-title">💻 运行环境要求</div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--text2)">${c.env}</div>
+    </div>
+
+    <div class="env-section">
+      <div class="env-title">💰 成本估算</div>
+      <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--accent4)">${c.cost||'完全免费（开源工具）'}</div>
+    </div>
+
+    <div class="env-section">
+      <div class="env-title">🔧 所需工具</div>
+      <div class="tools-list">${c.tools.map(t=>`
+        <div class="tool-item">
+          <span class="tool-icon">${t.icon}</span>
+          <div class="tool-info">
+            <div class="tool-name">${t.name}</div>
+            <div class="tool-desc">${t.desc}</div>
+          </div>
+          ${getBadgeClass(t.badge)}
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="env-section">
+      <div class="env-title">📋 实操步骤</div>
+      <div class="step-list">${stepsHtml}</div>
+    </div>
+
+    ${c.links ? `<div class="env-section">
+      <div class="env-title">🔗 官方文档 & 资源</div>
+      <div class="resource-links">${linksHtml}</div>
+    </div>` : ''}
+
+    <div style="margin-top:20px;padding:16px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:10px;font-size:12px;color:var(--accent3)">
+      ⚠️ 提示：所有工具版本以官方最新为准，建议先在测试环境小规模验证后再全量部署。遇到问题优先查阅官方文档和 GitHub Issues。
+    </div>
+  `;
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if(e && e.target !== document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') { document.getElementById('modalOverlay').classList.remove('open'); document.body.style.overflow=''; } });
+
+// INIT
+renderCards();
+renderTools();
+</script>
+</body>
+</html>
